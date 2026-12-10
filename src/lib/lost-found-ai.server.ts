@@ -151,7 +151,9 @@ export async function analyzeReportImage(
 
   if (imageError || !image) throw new Error("This photo is not part of the tracked report.");
   if (image.analysis_status === "complete" && image.per_image_analysis) {
-    return { status: "complete", observation: parseStoredObservation(image.per_image_analysis) };
+    const savedObservation = parseStoredObservation(image.per_image_analysis);
+    if (!savedObservation) throw new Error("This saved photo analysis needs staff review.");
+    return { status: "complete", observation: savedObservation };
   }
   if (image.analysis_status === "processing") return { status: "processing" };
 
@@ -166,7 +168,7 @@ export async function analyzeReportImage(
 
   if (!claimedImage) return { status: "processing" };
 
-  let observation: Observation | null = readObservation(image.per_image_analysis);
+  let observation: Observation | null = readObservation(image.per_image_analysis) ?? null;
 
   try {
     const { data: signedFile, error: signedFileError } = await client.storage
@@ -456,8 +458,8 @@ export async function assessOwnershipAnswers(
     .maybeSingle();
   if (error || !verification) throw new Error("This verification is no longer available.");
 
-  const expectedAnswers = jsonStringArray(verification.expected_answers);
-  const questions = jsonStringArray(verification.questions);
+  const expectedAnswers = stringArray(verification.expected_answers);
+  const questions = stringArray(verification.questions);
   if (expectedAnswers.length !== questions.length || answers.length !== questions.length) {
     throw new Error("Answer every ownership question before submitting.");
   }
@@ -595,13 +597,13 @@ async function rankCandidateMatches(client: AppSupabaseClient, report: ReportRow
 
   const currentFingerprint = recordFromJson(report.visual_fingerprint);
   const currentImages = await readReportImageVectors(client, report.id);
-  const currentTextEmbedding = readEmbedding(currentFingerprint.text_embedding);
-  const currentFeatures = stringArray(currentFingerprint.distinctive_features);
+  const currentTextEmbedding = readEmbedding(currentFingerprint["text_embedding"]);
+  const currentFeatures = stringArray(currentFingerprint["distinctive_features"]);
 
   let savedCount = 0;
   for (const candidate of otherReports) {
     const candidateFingerprint = recordFromJson(candidate.visual_fingerprint);
-    const candidateFeatures = stringArray(candidateFingerprint.distinctive_features);
+    const candidateFeatures = stringArray(candidateFingerprint["distinctive_features"]);
     const conflicts = findContradictions(
       fingerprintAttributes(currentFingerprint),
       fingerprintAttributes(candidateFingerprint),
@@ -609,7 +611,7 @@ async function rankCandidateMatches(client: AppSupabaseClient, report: ReportRow
     const categoryScore = compareCategory(report, candidate);
     const signals = {
       visualFingerprint: multiViewSimilarity(currentImages, imagesByReport.get(candidate.id) ?? []),
-      description: cosineSimilarity(currentTextEmbedding, readEmbedding(candidateFingerprint.text_embedding)),
+      description: cosineSimilarity(currentTextEmbedding, readEmbedding(candidateFingerprint["text_embedding"])),
       category: categoryScore,
       location: overlapSimilarity(report.location_text.split(/[\s,./-]+/), candidate.location_text.split(/[\s,./-]+/)),
       timestamp: timestampSimilarity(report.occurred_at, candidate.occurred_at),
@@ -714,7 +716,7 @@ function findObservationConflicts(observations: Observation[]): string[] {
 
 function parseStoredObservation(value: Json): Observation | undefined {
   const record = recordFromJson(value);
-  return readObservation(record.observation);
+  return readObservation(record["observation"]);
 }
 
 function readObservation(value: unknown): Observation | undefined {
@@ -723,7 +725,7 @@ function readObservation(value: unknown): Observation | undefined {
 }
 
 function readImageEmbedding(value: Json | null): number[] | null {
-  return toNumberArray(recordFromJson(value).image_embedding);
+  return toNumberArray(recordFromJson(value)["image_embedding"]);
 }
 
 function recordFromJson(value: unknown): Record<string, unknown> {
@@ -756,12 +758,12 @@ function stringArray(value: unknown): string[] {
 
 function fingerprintAttributes(value: Record<string, unknown>) {
   return {
-    object_type: stringValue(value.object_type),
-    brand: stringValue(value.brand),
-    model: stringValue(value.model),
-    primary_color: stringValue(value.primary_color),
-    shape: stringValue(value.shape),
-    distinctive_features: stringArray(value.distinctive_features),
+    object_type: stringValue(value["object_type"]),
+    brand: stringValue(value["brand"]),
+    model: stringValue(value["model"]),
+    primary_color: stringValue(value["primary_color"]),
+    shape: stringValue(value["shape"]),
+    distinctive_features: stringArray(value["distinctive_features"]),
   };
 }
 
@@ -780,11 +782,11 @@ function buildAgreements(
   const agreements: string[] = [];
   if (normalize(leftReport.category) === normalize(rightReport.category)) agreements.push("Same item category");
   if (normalize(leftReport.object_type) === normalize(rightReport.object_type)) agreements.push("Same described item type");
-  if (sameValue(leftFingerprint.brand, rightFingerprint.brand)) agreements.push("Brand agrees");
-  if (sameValue(leftFingerprint.primary_color, rightFingerprint.primary_color)) agreements.push("Primary color agrees");
+  if (sameValue(leftFingerprint["brand"], rightFingerprint["brand"])) agreements.push("Brand agrees");
+  if (sameValue(leftFingerprint["primary_color"], rightFingerprint["primary_color"])) agreements.push("Primary color agrees");
   const sharedFeatures = overlapSimilarity(
-    stringArray(leftFingerprint.distinctive_features),
-    stringArray(rightFingerprint.distinctive_features),
+    stringArray(leftFingerprint["distinctive_features"]),
+    stringArray(rightFingerprint["distinctive_features"]),
   );
   if (sharedFeatures !== null && sharedFeatures > 0) agreements.push("Distinctive features overlap");
   return agreements;
@@ -792,13 +794,13 @@ function buildAgreements(
 
 function buildMissingEvidence(signals: Record<string, number | null>, leftImageCount: number, rightImageCount: number): string[] {
   const missing: string[] = [];
-  if (signals.visualFingerprint === null) missing.push("Visual embedding evidence is unavailable.");
+  if (signals["visualFingerprint"] === null) missing.push("Visual embedding evidence is unavailable.");
   if (leftImageCount === 0) missing.push("The current report has no analyzed photos.");
   if (rightImageCount === 0) missing.push("The candidate report has no analyzed photos.");
-  if (signals.description === null) missing.push("Description embeddings are unavailable.");
-  if (signals.location === null) missing.push("Location details are incomplete.");
-  if (signals.timestamp === null) missing.push("One or both item times are unknown.");
-  if (signals.distinctiveFeatures === null) missing.push("Distinctive-feature evidence is incomplete.");
+  if (signals["description"] === null) missing.push("Description embeddings are unavailable.");
+  if (signals["location"] === null) missing.push("Location details are incomplete.");
+  if (signals["timestamp"] === null) missing.push("One or both item times are unknown.");
+  if (signals["distinctiveFeatures"] === null) missing.push("Distinctive-feature evidence is incomplete.");
   return [...new Set(missing)];
 }
 

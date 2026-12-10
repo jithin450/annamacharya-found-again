@@ -280,12 +280,13 @@ export function TrackingLookup() {
                                       id={`${match.verification?.id}-${questionIndex}`}
                                       rows={2}
                                       maxLength={500}
-                                      value={answers[match.verification.id]?.[questionIndex] ?? ""}
+                                      value={answers[match.verification?.id ?? ""]?.[questionIndex] ?? ""}
                                       onChange={(event) => {
-                                        const currentAnswers = answers[match.verification.id] ?? Array.from({ length: match.verification.questions.length }, () => "");
+                                        const verificationId = match.verification?.id ?? "";
+                                        const currentAnswers = answers[verificationId] ?? Array.from({ length: match.verification?.questions.length ?? 0 }, () => "");
                                         const nextAnswers = [...currentAnswers];
                                         nextAnswers[questionIndex] = event.target.value;
-                                        setAnswers((current) => ({ ...current, [match.verification?.id ?? ""]: nextAnswers }));
+                                        setAnswers((current) => ({ ...current, [verificationId]: nextAnswers }));
                                       }}
                                     />
                                   </div>

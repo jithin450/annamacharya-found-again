@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
+import type { Json } from "@/integrations/supabase/types";
 import { hashTrackingToken, randomToken } from "@/lib/tracking-crypto";
 import {
   handoverConfirmationSchema,
@@ -392,14 +393,14 @@ function extensionFor(contentType: string): string {
 function safeObservation(value: Json | null) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, Json | undefined>;
-  const observation = record.observation;
+  const observation = record["observation"];
   if (!observation || typeof observation !== "object" || Array.isArray(observation)) return null;
   const details = observation as Record<string, Json | undefined>;
   return {
-    objectType: typeof details.object_type === "string" ? details.object_type : null,
-    primaryColor: typeof details.primary_color === "string" ? details.primary_color : null,
-    imageQuality: typeof details.image_quality === "string" ? details.image_quality : null,
-    confidence: typeof details.analysis_confidence === "number" ? details.analysis_confidence : null,
+    objectType: typeof details["object_type"] === "string" ? details["object_type"] : null,
+    primaryColor: typeof details["primary_color"] === "string" ? details["primary_color"] : null,
+    imageQuality: typeof details["image_quality"] === "string" ? details["image_quality"] : null,
+    confidence: typeof details["analysis_confidence"] === "number" ? details["analysis_confidence"] : null,
   };
 }
 
@@ -407,26 +408,26 @@ function safeFingerprint(value: Json | null) {
   if (!value || typeof value !== "object" || Array.isArray(value)) return null;
   const record = value as Record<string, Json | undefined>;
   return {
-    category: stringValue(record.category),
-    objectType: stringValue(record.object_type),
-    brand: stringValue(record.brand),
-    model: stringValue(record.model),
-    primaryColor: stringValue(record.primary_color),
-    secondaryColors: stringArray(record.secondary_colors),
-    shape: stringValue(record.shape),
-    material: stringValue(record.material),
-    texture: stringValue(record.texture),
-    visibleMarkings: stringArray(record.visible_markings),
-    stickers: stringArray(record.stickers),
-    scratches: stringArray(record.scratches),
-    damages: stringArray(record.damages),
-    distinctiveFeatures: stringArray(record.distinctive_features),
-    visibleText: stringArray(record.visible_text),
-    availableAngles: stringArray(record.available_angles),
-    missingAngles: stringArray(record.missing_angles),
-    imageQuality: stringValue(record.image_quality),
-    analysisConfidence: typeof record.analysis_confidence === "number" ? record.analysis_confidence : 0,
-    observationConflicts: stringArray(record.observation_conflicts),
+    category: stringValue(record["category"]),
+    objectType: stringValue(record["object_type"]),
+    brand: stringValue(record["brand"]),
+    model: stringValue(record["model"]),
+    primaryColor: stringValue(record["primary_color"]),
+    secondaryColors: stringArray(record["secondary_colors"]),
+    shape: stringValue(record["shape"]),
+    material: stringValue(record["material"]),
+    texture: stringValue(record["texture"]),
+    visibleMarkings: stringArray(record["visible_markings"]),
+    stickers: stringArray(record["stickers"]),
+    scratches: stringArray(record["scratches"]),
+    damages: stringArray(record["damages"]),
+    distinctiveFeatures: stringArray(record["distinctive_features"]),
+    visibleText: stringArray(record["visible_text"]),
+    availableAngles: stringArray(record["available_angles"]),
+    missingAngles: stringArray(record["missing_angles"]),
+    imageQuality: stringValue(record["image_quality"]),
+    analysisConfidence: typeof record["analysis_confidence"] === "number" ? record["analysis_confidence"] : 0,
+    observationConflicts: stringArray(record["observation_conflicts"]),
   };
 }
 

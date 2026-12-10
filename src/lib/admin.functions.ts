@@ -20,6 +20,8 @@ const scheduleRecoveryInput = z.object({
   note: z.string().trim().max(500),
 });
 
+const createVerificationInputSchema = z.object({ matchId: z.string().uuid() });
+
 const locationInput = z.object({
   name: z.string().trim().min(2).max(100),
   building: z.string().trim().max(120),
@@ -300,3 +302,17 @@ export const setCampusLocationActive = createServerFn({ method: "POST" })
     if (error) throw new Error("The campus location could not be changed.");
     return { isActive: data.isActive };
   });
+
+function safeObservation(value: unknown) {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return null;
+  const record = value as Record<string, unknown>;
+  const observation = record["observation"];
+  if (typeof observation !== "object" || observation === null || Array.isArray(observation)) return null;
+  const details = observation as Record<string, unknown>;
+  return {
+    objectType: typeof details["object_type"] === "string" ? details["object_type"] : null,
+    primaryColor: typeof details["primary_color"] === "string" ? details["primary_color"] : null,
+    imageQuality: typeof details["image_quality"] === "string" ? details["image_quality"] : null,
+    confidence: typeof details["analysis_confidence"] === "number" ? details["analysis_confidence"] : null,
+  };
+}

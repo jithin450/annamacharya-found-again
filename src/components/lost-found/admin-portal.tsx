@@ -482,7 +482,7 @@ function ReportDetail({
   onChangeStatus: (status: (typeof reportActions)[number]["value"]) => void;
 }) {
   const fingerprint = objectRecord(report.visual_fingerprint);
-  const conflicts = stringArray(fingerprint.observation_conflicts);
+  const conflicts = stringArray(fingerprint["observation_conflicts"]);
   return (
     <div>
       <p className="mono-kicker">{report.reference} / {report.report_type.toUpperCase()}</p>
@@ -665,8 +665,9 @@ function objectArray(value: unknown): Array<Record<string, unknown>> {
 }
 
 function assessmentSupport(assessments: Array<Record<string, unknown>>, index: number): string {
-  const result = assessments.find((assessment) => assessment.answer_index === index);
-  return typeof result?.support === "string" ? result.support : "Not assessed";
+  const result = assessments.find((assessment) => assessment["answer_index"] === index);
+  const support = result?.["support"];
+  return typeof support === "string" ? support : "Not assessed";
 }
 
 function findReport(reports: AdminSnapshot["reports"], id: string): AdminReport | undefined {

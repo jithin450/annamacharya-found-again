@@ -179,17 +179,17 @@ export function ReportIntake() {
 
   function onDrop(event: DragEvent<HTMLDivElement>, viewLabel: ViewLabel, replace = false) {
     event.preventDefault();
-    event.currentTarget.dataset.dragging = "false";
+    event.currentTarget.dataset["dragging"] = "false";
     if (event.dataTransfer.files.length > 0) void addPhotoFiles(event.dataTransfer.files, viewLabel, replace);
   }
 
   function onDragOver(event: DragEvent<HTMLDivElement>) {
     event.preventDefault();
-    event.currentTarget.dataset.dragging = "true";
+    event.currentTarget.dataset["dragging"] = "true";
   }
 
   function onDragLeave(event: DragEvent<HTMLDivElement>) {
-    event.currentTarget.dataset.dragging = "false";
+    event.currentTarget.dataset["dragging"] = "false";
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
