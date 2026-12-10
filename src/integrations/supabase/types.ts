@@ -14,16 +14,444 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      campus_locations: {
+        Row: {
+          building: string | null
+          created_at: string
+          details: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          building?: string | null
+          created_at?: string
+          details?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+        }
+        Update: {
+          building?: string | null
+          created_at?: string
+          details?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      lost_found_reports: {
+        Row: {
+          analysis_confidence: number | null
+          brand: string | null
+          category: string
+          created_at: string
+          damages: string[]
+          description: string
+          distinctive_features: string[]
+          id: string
+          image_quality: string | null
+          location_text: string
+          material: string | null
+          model: string | null
+          object_type: string
+          occurred_at: string | null
+          primary_color: string | null
+          recovery_status: string
+          reference: string
+          report_type: string
+          reporter_email: string | null
+          reporter_phone: string | null
+          secondary_colors: string[]
+          status: string
+          stickers: string[]
+          texture: string | null
+          token_hash: string
+          updated_at: string
+          verification_status: string
+          visible_markings: string[]
+          visible_text: string[]
+          visual_fingerprint: Json | null
+        }
+        ComputedFields: never
+        Insert: {
+          analysis_confidence?: number | null
+          brand?: string | null
+          category: string
+          created_at?: string
+          damages?: string[]
+          description: string
+          distinctive_features?: string[]
+          id?: string
+          image_quality?: string | null
+          location_text: string
+          material?: string | null
+          model?: string | null
+          object_type: string
+          occurred_at?: string | null
+          primary_color?: string | null
+          recovery_status?: string
+          reference: string
+          report_type: string
+          reporter_email?: string | null
+          reporter_phone?: string | null
+          secondary_colors?: string[]
+          status?: string
+          stickers?: string[]
+          texture?: string | null
+          token_hash: string
+          updated_at?: string
+          verification_status?: string
+          visible_markings?: string[]
+          visible_text?: string[]
+          visual_fingerprint?: Json | null
+        }
+        Update: {
+          analysis_confidence?: number | null
+          brand?: string | null
+          category?: string
+          created_at?: string
+          damages?: string[]
+          description?: string
+          distinctive_features?: string[]
+          id?: string
+          image_quality?: string | null
+          location_text?: string
+          material?: string | null
+          model?: string | null
+          object_type?: string
+          occurred_at?: string | null
+          primary_color?: string | null
+          recovery_status?: string
+          reference?: string
+          report_type?: string
+          reporter_email?: string | null
+          reporter_phone?: string | null
+          secondary_colors?: string[]
+          status?: string
+          stickers?: string[]
+          texture?: string | null
+          token_hash?: string
+          updated_at?: string
+          verification_status?: string
+          visible_markings?: string[]
+          visible_text?: string[]
+          visual_fingerprint?: Json | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          full_name: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          full_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      report_events: {
+        Row: {
+          actor_role: string
+          created_at: string
+          event_details: NonNullable<Json>
+          event_type: string
+          id: string
+          report_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_role?: string
+          created_at?: string
+          event_details?: NonNullable<Json>
+          event_type: string
+          id?: string
+          report_id: string
+        }
+        Update: {
+          actor_role?: string
+          created_at?: string
+          event_details?: NonNullable<Json>
+          event_type?: string
+          id?: string
+          report_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_events_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "lost_found_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_images: {
+        Row: {
+          byte_size: number
+          content_type: string
+          created_at: string
+          id: string
+          object_path: string
+          per_image_analysis: Json | null
+          report_id: string
+          view_label: string
+        }
+        ComputedFields: never
+        Insert: {
+          byte_size: number
+          content_type: string
+          created_at?: string
+          id?: string
+          object_path: string
+          per_image_analysis?: Json | null
+          report_id: string
+          view_label: string
+        }
+        Update: {
+          byte_size?: number
+          content_type?: string
+          created_at?: string
+          id?: string
+          object_path?: string
+          per_image_analysis?: Json | null
+          report_id?: string
+          view_label?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_images_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: false
+            referencedRelation: "lost_found_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_matches: {
+        Row: {
+          category_score: number | null
+          contradictory_characteristics: string[]
+          created_at: string
+          description_score: number | null
+          distinctive_feature_score: number | null
+          explanation: string
+          found_report_id: string
+          id: string
+          location_score: number | null
+          lost_report_id: string
+          matching_characteristics: string[]
+          missing_evidence: string[]
+          overall_score: number | null
+          review_status: string
+          timestamp_score: number | null
+          updated_at: string
+          visual_score: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          category_score?: number | null
+          contradictory_characteristics?: string[]
+          created_at?: string
+          description_score?: number | null
+          distinctive_feature_score?: number | null
+          explanation?: string
+          found_report_id: string
+          id?: string
+          location_score?: number | null
+          lost_report_id: string
+          matching_characteristics?: string[]
+          missing_evidence?: string[]
+          overall_score?: number | null
+          review_status?: string
+          timestamp_score?: number | null
+          updated_at?: string
+          visual_score?: number | null
+        }
+        Update: {
+          category_score?: number | null
+          contradictory_characteristics?: string[]
+          created_at?: string
+          description_score?: number | null
+          distinctive_feature_score?: number | null
+          explanation?: string
+          found_report_id?: string
+          id?: string
+          location_score?: number | null
+          lost_report_id?: string
+          matching_characteristics?: string[]
+          missing_evidence?: string[]
+          overall_score?: number | null
+          review_status?: string
+          timestamp_score?: number | null
+          updated_at?: string
+          visual_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_matches_found_report_id_fkey"
+            columns: ["found_report_id"]
+            isOneToOne: false
+            referencedRelation: "lost_found_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_matches_lost_report_id_fkey"
+            columns: ["lost_report_id"]
+            isOneToOne: false
+            referencedRelation: "lost_found_reports"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      report_request_limits: {
+        Row: {
+          bucket_key: string
+          request_count: number
+          updated_at: string
+          window_start: string
+        }
+        ComputedFields: never
+        Insert: {
+          bucket_key: string
+          request_count?: number
+          updated_at?: string
+          window_start: string
+        }
+        Update: {
+          bucket_key?: string
+          request_count?: number
+          updated_at?: string
+          window_start?: string
+        }
+        Relationships: []
+      }
+      report_verifications: {
+        Row: {
+          assessment: Json | null
+          claimant_report_id: string
+          created_at: string
+          expected_answers: NonNullable<Json>
+          id: string
+          match_id: string
+          questions: NonNullable<Json>
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          submitted_answers: Json | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          assessment?: Json | null
+          claimant_report_id: string
+          created_at?: string
+          expected_answers?: NonNullable<Json>
+          id?: string
+          match_id: string
+          questions?: NonNullable<Json>
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_answers?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          assessment?: Json | null
+          claimant_report_id?: string
+          created_at?: string
+          expected_answers?: NonNullable<Json>
+          id?: string
+          match_id?: string
+          questions?: NonNullable<Json>
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          submitted_answers?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_verifications_claimant_report_id_fkey"
+            columns: ["claimant_report_id"]
+            isOneToOne: false
+            referencedRelation: "lost_found_reports"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "report_verifications_match_id_fkey"
+            columns: ["match_id"]
+            isOneToOne: false
+            referencedRelation: "report_matches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      consume_report_request_limit: {
+        Args: {
+          p_bucket_key: string
+          p_max_requests: number
+          p_window_start: string
+        }
+        Returns: boolean
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "coordinator"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +578,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "coordinator"],
+    },
   },
 } as const
