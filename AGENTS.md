@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Lost-and-found application architecture
+- Keep public case creation, tracking, verification, and handover in validated TanStack server functions; server-check a random report reference and private token before returning a case.
+- Keep image analysis, matching, private signing, and answer keys in server-only modules dynamically loaded from handlers so no private evidence or gateway calls enter the browser bundle.
+- Require a verified Supabase session and a separate `user_roles` row for every staff action; keep staff profile details in `profiles` so identity data never becomes authorization.

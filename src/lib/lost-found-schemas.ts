@@ -15,6 +15,7 @@ export const imageViewLabels = [
 ] as const;
 
 export const reportImageInputSchema = z.object({
+  clientId: z.string().uuid(),
   viewLabel: z.enum(imageViewLabels),
   contentType: z.enum(["image/jpeg", "image/png", "image/webp"]),
   byteSize: z.number().int().positive().max(MAX_IMAGE_BYTES),

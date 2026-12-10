@@ -56,14 +56,19 @@ export const createLostFoundReport = createServerFn({ method: "POST" })
     if (reportError || !report) throw new Error("The report could not be saved. Please try again.");
 
     try {
-      const imageRows = data.images.map((image) => ({
-        report_id: report.id,
-        object_path: `${report.id}/${crypto.randomUUID()}.${extensionFor(image.contentType)}`,
-        view_label: image.viewLabel,
-        content_type: image.contentType,
-        byte_size: image.byteSize,
-        analysis_status: "pending",
-      }));
+      const localIdsByPath = new Map<string, string>();
+      const imageRows = data.images.map((image) => {
+        const objectPath = `${report.id}/${crypto.randomUUID()}.${extensionFor(image.contentType)}`;
+        localIdsByPath.set(objectPath, image.clientId);
+        return {
+          report_id: report.id,
+          object_path: objectPath,
+          view_label: image.viewLabel,
+          content_type: image.contentType,
+          byte_size: image.byteSize,
+          analysis_status: "pending",
+        };
+      });
 
       if (imageRows.length > 0) {
         const { data: insertedImages, error: imageInsertError } = await client
@@ -78,7 +83,10 @@ export const createLostFoundReport = createServerFn({ method: "POST" })
               .from("lost-found-evidence")
               .createSignedUploadUrl(image.object_path);
             if (signedUploadError || !signedUpload) throw new Error("Secure photo upload could not be prepared.");
+            const clientId = localIdsByPath.get(image.object_path);
+            if (!clientId) throw new Error("Photo upload mapping could not be prepared.");
             return {
+              clientId,
               imageId: image.id,
               path: signedUpload.path,
               token: signedUpload.token,
