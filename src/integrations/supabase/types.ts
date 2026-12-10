@@ -54,6 +54,7 @@ export type Database = {
           damages: string[]
           description: string
           distinctive_features: string[]
+          finder_private_details: string | null
           id: string
           image_quality: string | null
           location_text: string
@@ -87,6 +88,7 @@ export type Database = {
           damages?: string[]
           description: string
           distinctive_features?: string[]
+          finder_private_details?: string | null
           id?: string
           image_quality?: string | null
           location_text: string
@@ -119,6 +121,7 @@ export type Database = {
           damages?: string[]
           description?: string
           distinctive_features?: string[]
+          finder_private_details?: string | null
           id?: string
           image_quality?: string | null
           location_text?: string

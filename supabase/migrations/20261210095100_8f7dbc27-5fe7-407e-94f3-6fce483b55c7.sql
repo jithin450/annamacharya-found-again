@@ -1,0 +1,1 @@
+ALTER TABLE public.lost_found_reports ADD COLUMN finder_private_details text;
