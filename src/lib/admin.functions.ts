@@ -45,8 +45,8 @@ const profileInput = z.object({
 export const loadAdminOverview = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { requireStaffRole, getServiceClient } = await import("@/lib/lost-found.server");
-    const role = await requireStaffRole(context.supabase, context.userId);
+    const { requireAdministrator, getServiceClient } = await import("@/lib/lost-found.server");
+    const role = await requireAdministrator(context.supabase, context.userId);
     const client = await getServiceClient();
 
     const [
@@ -144,12 +144,15 @@ export const updateAdminProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => profileInput.parse(input))
   .handler(async ({ data, context }) => {
-    const { requireStaffRole } = await import("@/lib/lost-found.server");
-    await requireStaffRole(context.supabase, context.userId);
-    const { error } = await context.supabase
+    const { requireAdministrator, getServiceClient } = await import("@/lib/lost-found.server");
+    await requireAdministrator(context.supabase, context.userId);
+    const client = await getServiceClient();
+    const { error } = await client
       .from("profiles")
-      .update({ full_name: data.fullName, avatar_url: data.avatarUrl || null })
-      .eq("id", context.userId);
+      .upsert(
+        { id: context.userId, full_name: data.fullName, avatar_url: data.avatarUrl || null },
+        { onConflict: "id" },
+      );
     if (error) throw new Error("Your administrator profile could not be saved.");
     return { fullName: data.fullName, avatarUrl: data.avatarUrl || null };
   });
@@ -158,8 +161,8 @@ export const updateReportReviewStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => reportStatusInput.parse(input))
   .handler(async ({ data, context }) => {
-    const { requireStaffRole, getServiceClient, writeReportEvent } = await import("@/lib/lost-found.server");
-    const role = await requireStaffRole(context.supabase, context.userId);
+    const { requireAdministrator, getServiceClient, writeReportEvent } = await import("@/lib/lost-found.server");
+    const role = await requireAdministrator(context.supabase, context.userId);
     const client = await getServiceClient();
     const { error } = await client
       .from("lost_found_reports")
@@ -177,8 +180,8 @@ export const createOwnershipVerification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => createVerificationInputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { requireStaffRole, getServiceClient } = await import("@/lib/lost-found.server");
-    await requireStaffRole(context.supabase, context.userId);
+    const { requireAdministrator, getServiceClient } = await import("@/lib/lost-found.server");
+    await requireAdministrator(context.supabase, context.userId);
     const client = await getServiceClient();
     const { generatePrivateVerificationQuestions } = await import("@/lib/lost-found-ai.server");
     return generatePrivateVerificationQuestions(client, data.matchId);
@@ -188,8 +191,8 @@ export const reviewOwnershipVerification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => verificationReviewInput.parse(input))
   .handler(async ({ data, context }) => {
-    const { requireStaffRole, getServiceClient, writeReportEvent } = await import("@/lib/lost-found.server");
-    const role = await requireStaffRole(context.supabase, context.userId);
+    const { requireAdministrator, getServiceClient, writeReportEvent } = await import("@/lib/lost-found.server");
+    const role = await requireAdministrator(context.supabase, context.userId);
     const client = await getServiceClient();
     const { data: verification, error: verificationError } = await client
       .from("report_verifications")
@@ -272,8 +275,8 @@ export const addCampusLocation = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => locationInput.parse(input))
   .handler(async ({ data, context }) => {
-    const { requireStaffRole, getServiceClient } = await import("@/lib/lost-found.server");
-    await requireStaffRole(context.supabase, context.userId);
+    const { requireAdministrator, getServiceClient } = await import("@/lib/lost-found.server");
+    await requireAdministrator(context.supabase, context.userId);
     const client = await getServiceClient();
     const { data: location, error } = await client
       .from("campus_locations")
@@ -292,8 +295,8 @@ export const setCampusLocationActive = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => locationActiveInput.parse(input))
   .handler(async ({ data, context }) => {
-    const { requireStaffRole, getServiceClient } = await import("@/lib/lost-found.server");
-    await requireStaffRole(context.supabase, context.userId);
+    const { requireAdministrator, getServiceClient } = await import("@/lib/lost-found.server");
+    await requireAdministrator(context.supabase, context.userId);
     const client = await getServiceClient();
     const { error } = await client
       .from("campus_locations")

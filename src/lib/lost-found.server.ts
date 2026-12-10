@@ -62,6 +62,19 @@ export async function requireStaffRole(
   return roleRow.role;
 }
 
+export async function requireAdministrator(
+  client: AppSupabaseClient,
+  userId: string,
+): Promise<"admin"> {
+  const role = await requireStaffRole(client, userId);
+  if (!hasAdministratorAccess(role)) throw new Error("This action is limited to campus administrators.");
+  return role;
+}
+
+export function hasAdministratorAccess(role: Database["public"]["Enums"]["app_role"]): role is "admin" {
+  return role === "admin";
+}
+
 export async function getReportWithToken(
   client: AppSupabaseClient,
   credentials: TrackingInput,

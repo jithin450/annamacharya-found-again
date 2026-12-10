@@ -78,7 +78,7 @@ export function cosineSimilarity(left: number[], right: number[]): number | null
   if (leftMagnitude === 0 || rightMagnitude === 0) return null;
 
   const cosine = dotProduct / (Math.sqrt(leftMagnitude) * Math.sqrt(rightMagnitude));
-  return Math.round(Math.min(100, Math.max(0, ((cosine + 1) / 2) * 100)) * 10) / 10;
+  return Math.round(Math.min(100, Math.max(0, cosine * 100)) * 10) / 10;
 }
 
 export function multiViewSimilarity(left: number[][], right: number[][]): number | null {

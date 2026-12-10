@@ -642,7 +642,7 @@ export function ReportIntake() {
                           <Trash2 />
                         </Button>
                       </div>
-                      <label htmlFor={inputId} className="absolute inset-0 cursor-pointer" aria-label={`Replace ${view.label.toLowerCase()} photo`} />
+                      <label htmlFor={inputId} className="absolute inset-x-0 top-0 bottom-10 cursor-pointer" aria-label={`Replace ${view.label.toLowerCase()} photo`} />
                     </>
                   ) : (
                     <label htmlFor={inputId} className="absolute inset-0 flex cursor-pointer flex-col items-center justify-center gap-2 px-2 text-center text-muted-foreground transition-colors hover:text-foreground">

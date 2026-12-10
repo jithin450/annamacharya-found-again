@@ -348,19 +348,20 @@ export function AdminPortal() {
               </div>
               <div className="mt-2">
                 {visibleReports.map((report) => (
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
                     key={report.id}
-                    className={`flex w-full flex-wrap items-center justify-between gap-3 border-b border-border px-2 py-4 text-left transition-colors hover:bg-muted/70 ${selectedReportId === report.id ? "bg-secondary/60" : "bg-transparent"}`}
+                    className={`h-auto w-full flex-wrap justify-between whitespace-normal rounded-none border-b border-border px-2 py-4 text-left ${selectedReportId === report.id ? "bg-secondary/60" : "bg-transparent"}`}
                     onClick={() => setSelectedReportId(report.id)}
                   >
-                    <span className="min-w-0 flex-1">
+                    <span className="min-w-0 flex-1 text-left">
                       <span className="block font-mono text-xs text-primary">{report.reference}</span>
                       <span className="mt-1 block truncate text-sm font-medium">{report.object_type} · {report.category}</span>
                       <span className="mt-1 block truncate text-xs text-muted-foreground">{report.location_text} · {formatDate(report.created_at)}</span>
                     </span>
                     <Badge variant={report.status === "suspicious" ? "destructive" : "secondary"}>{report.status.replaceAll("_", " ")}</Badge>
-                  </button>
+                  </Button>
                 ))}
                 {visibleReports.length === 0 && <p className="py-8 text-sm text-muted-foreground">No reports match that search.</p>}
               </div>

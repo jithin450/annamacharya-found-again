@@ -127,7 +127,7 @@ export function TrackingLookup() {
     <main className="mx-auto w-full max-w-6xl px-4 pb-20 pt-8 sm:px-7 lg:px-10 lg:pt-14">
       <div className="grid gap-10 lg:grid-cols-[minmax(19rem,0.72fr)_minmax(0,1.28fr)] lg:gap-16">
         <section aria-labelledby="tracking-title">
-          <p className="mono-kicker">PRIVATE CASE ACCESS / ANNA...</p>
+          <p className="mono-kicker">ANNAMACHARYA COLLEGE / PRIVATE CASE ACCESS</p>
           <h1 id="tracking-title" className="mt-4 font-display text-4xl leading-tight sm:text-5xl">Track a report</h1>
           <p className="mt-4 text-base leading-7 text-muted-foreground">
             Enter the reference and the private token you received when the case was filed.

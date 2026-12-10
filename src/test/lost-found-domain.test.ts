@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { constantTimeEqual, hashTrackingToken, randomToken } from "@/lib/tracking-crypto";
-import { MATCH_WEIGHTS, normalizeMatchScore } from "@/lib/lost-found-matching";
+import { cosineSimilarity, MATCH_WEIGHTS, normalizeMatchScore } from "@/lib/lost-found-matching";
 import { reportInputSchema, type ReportInput } from "@/lib/lost-found-schemas";
+import { hasAdministratorAccess } from "@/lib/lost-found.server";
 
 function sampleReport(type: "lost" | "found", labels: ReportInput["images"][number]["viewLabel"][]): ReportInput {
   return {
@@ -107,6 +108,11 @@ describe("weighted candidate scores", () => {
     expect(contradictory.score).toBeLessThan(100);
     expect(contradictory.contradictionPenalty).toBe(8);
   });
+
+  it("scores orthogonal image evidence as zero similarity and identical evidence as complete similarity", () => {
+    expect(cosineSimilarity([1, 0], [0, 1])).toBe(0);
+    expect(cosineSimilarity([1, 0], [1, 0])).toBe(100);
+  });
 });
 
 describe("private tracking token helpers", () => {
@@ -116,8 +122,15 @@ describe("private tracking token helpers", () => {
 
     expect(token).toHaveLength(43);
     expect(hash).toHaveLength(64);
-    expect(hash).not.toContain(token);
+    expect(hash).toMatch(/^[a-f0-9]{64}$/);
     expect(constantTimeEqual(hash, await hashTrackingToken(token))).toBe(true);
     expect(constantTimeEqual(hash, await hashTrackingToken(`${token}x`))).toBe(false);
+  });
+});
+
+describe("administrator permissions", () => {
+  it("keeps broad case-review access limited to administrator roles", () => {
+    expect(hasAdministratorAccess("admin")).toBe(true);
+    expect(hasAdministratorAccess("coordinator")).toBe(false);
   });
 });
