@@ -211,6 +211,8 @@ export type Database = {
       }
       report_images: {
         Row: {
+          analysis_error: string | null
+          analysis_status: string
           byte_size: number
           content_type: string
           created_at: string
@@ -222,6 +224,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          analysis_error?: string | null
+          analysis_status?: string
           byte_size: number
           content_type: string
           created_at?: string
@@ -232,6 +236,8 @@ export type Database = {
           view_label: string
         }
         Update: {
+          analysis_error?: string | null
+          analysis_status?: string
           byte_size?: number
           content_type?: string
           created_at?: string
@@ -259,9 +265,12 @@ export type Database = {
           description_score: number | null
           distinctive_feature_score: number | null
           explanation: string
+          found_party_confirmed_at: string | null
           found_report_id: string
+          handover_scheduled_at: string | null
           id: string
           location_score: number | null
+          lost_party_confirmed_at: string | null
           lost_report_id: string
           matching_characteristics: string[]
           missing_evidence: string[]
@@ -279,9 +288,12 @@ export type Database = {
           description_score?: number | null
           distinctive_feature_score?: number | null
           explanation?: string
+          found_party_confirmed_at?: string | null
           found_report_id: string
+          handover_scheduled_at?: string | null
           id?: string
           location_score?: number | null
+          lost_party_confirmed_at?: string | null
           lost_report_id: string
           matching_characteristics?: string[]
           missing_evidence?: string[]
@@ -298,9 +310,12 @@ export type Database = {
           description_score?: number | null
           distinctive_feature_score?: number | null
           explanation?: string
+          found_party_confirmed_at?: string | null
           found_report_id?: string
+          handover_scheduled_at?: string | null
           id?: string
           location_score?: number | null
+          lost_party_confirmed_at?: string | null
           lost_report_id?: string
           matching_characteristics?: string[]
           missing_evidence?: string[]
