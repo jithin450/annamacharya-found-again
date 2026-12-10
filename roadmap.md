@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Use “Annamacharya College” in the campus branding.
+- [ ] Store administrator profile details separately from administrator access roles.
 - [ ] Create private report, image, match, verification, audit, and rate-limit storage with secure token checks.
 - [ ] Build public lost/found reporting with optional multi-angle photo handling and private tracking.
 - [ ] Add real per-image visual analysis, consolidated fingerprints, explainable candidate matching, and hidden ownership checks.
